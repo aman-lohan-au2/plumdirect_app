@@ -10,15 +10,26 @@ export function resetTo<K extends keyof RootStackParamList>(name: K, params?: Ro
   navigationRef.dispatch(CommonActions.reset({ index: 0, routes: [{ name, params } as never] }));
 }
 
+/**
+ * Returns to the first screen of the root stack, but only when a screen is
+ * actually stacked on top of the tabs. `canGoBack()` is also true after
+ * switching tabs, and popping then shows "POP_TO_TOP was not handled".
+ */
+export function popToTabs() {
+  if (!navigationRef.isReady()) return;
+  const root = navigationRef.getRootState();
+  if (root && root.index > 0) navigationRef.dispatch(StackActions.popToTop());
+}
+
 /** Pops back to the tab app and selects a tab. */
 export function goToCustomerTab(tab: keyof CustomerTabParamList) {
   if (!navigationRef.isReady()) return;
-  if (navigationRef.canGoBack()) navigationRef.dispatch(StackActions.popToTop());
+  popToTabs();
   navigationRef.navigate('CustomerTabs', { screen: tab });
 }
 
 export function goToPlumberTab(tab: keyof PlumberTabParamList) {
   if (!navigationRef.isReady()) return;
-  if (navigationRef.canGoBack()) navigationRef.dispatch(StackActions.popToTop());
+  popToTabs();
   navigationRef.navigate('PlumberTabs', { screen: tab });
 }

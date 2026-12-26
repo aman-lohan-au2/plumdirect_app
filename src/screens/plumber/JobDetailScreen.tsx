@@ -150,10 +150,12 @@ function Detail({ job, onOpenPicked }: { job: PFeedJob; onOpenPicked: () => void
         }
       />
       <ScrollView style={styles.flex} contentContainerStyle={styles.body}>
-        {job.isEmergency || job.gasSafeOnly ? (
+        {job.isEmergency || job.gasSafeOnly || job.frequentUser || job.highHiringIntent ? (
           <View style={styles.pills}>
             {job.isEmergency ? <StatusPill label="Emergency" tone="emergency" icon={AppIcons.emergency} /> : null}
             {job.gasSafeOnly ? <StatusPill label="Gas Safe needed" icon={AppIcons.gas} /> : null}
+            {job.frequentUser ? <StatusPill label="Frequent user" tone="warning" icon={AppIcons.refresh} /> : null}
+            {job.highHiringIntent ? <StatusPill label="High hiring intent" tone="accent" icon={AppIcons.hired} /> : null}
           </View>
         ) : null}
         <Text style={text.headlineMedium} accessibilityRole="header">

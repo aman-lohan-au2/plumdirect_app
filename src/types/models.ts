@@ -138,6 +138,10 @@ export type PFeedJob = {
   customerFirstName: string;
   hiredPlumberId: string | null;
   progress: string | null;
+  /** Posted jobs in more than one month. */
+  frequentUser?: boolean;
+  /** Hired a plumber on every job they have finished. */
+  highHiringIntent?: boolean;
 };
 
 /** Where a job sits for this plumber, plus `open` for jobs he hasn't acted on. */

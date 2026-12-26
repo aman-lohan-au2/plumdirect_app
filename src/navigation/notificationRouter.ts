@@ -5,7 +5,7 @@ import { queryClient } from '../services/queryClient';
 import type { NotificationData, PMyJob, User } from '../types/models';
 import { stageOf } from '../utils/jobs';
 import { loadUser } from '../utils/tokenStorage';
-import { navigationRef } from './navigationRef';
+import { navigationRef, popToTabs } from './navigationRef';
 
 /**
  * Opens one of the customer's jobs. With `replaceStack` it first returns to
@@ -16,7 +16,7 @@ import { navigationRef } from './navigationRef';
 export function openCustomerJob(jobId: string, opts: { replaceStack?: boolean; plumberId?: string | null } = {}) {
   if (!navigationRef.isReady()) return;
   if (opts.replaceStack) {
-    if (navigationRef.canGoBack()) navigationRef.dispatch(StackActions.popToTop());
+    popToTabs();
     navigationRef.navigate('CustomerTabs', { screen: 'MyJobsTab' });
   }
   navigationRef.dispatch(StackActions.push('JobResponses', { jobId }));
@@ -29,14 +29,14 @@ export function openCustomerJob(jobId: string, opts: { replaceStack?: boolean; p
  */
 export function openPlumberJob(jobId: string, opts: { fromTabs?: boolean } = {}) {
   if (!navigationRef.isReady()) return;
-  if (opts.fromTabs && navigationRef.canGoBack()) navigationRef.dispatch(StackActions.popToTop());
+  if (opts.fromTabs) popToTabs();
   const stage = stageOf(queryClient.getQueryData<PMyJob[]>(qk.myJobs), jobId);
   const picked = stage === 'shortlisted' || stage === 'hiredPending' || stage === 'won';
   navigationRef.dispatch(StackActions.push(picked ? 'PickedJob' : 'JobDetail', { jobId }));
 }
 
 function toTabs(name: 'CustomerTabs' | 'PlumberTabs' | 'AdminDashboard', screen: string) {
-  if (navigationRef.canGoBack()) navigationRef.dispatch(StackActions.popToTop());
+  popToTabs();
   navigationRef.dispatch(CommonActions.navigate({ name, params: { screen } }));
 }
 
