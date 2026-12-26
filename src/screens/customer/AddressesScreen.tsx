@@ -26,7 +26,9 @@ export default function AddressesScreen({ navigation }: RootScreenProps<'Address
               key={`${a.label}-${i}`}
               icon={AppIcons.addresses}
               label={a.label}
-              subtitle={[a.line, a.postcode].filter((s) => s.length > 0).join(', ')}
+              subtitle={[a.line, a.address && a.address !== a.line ? a.address : a.town, a.postcode]
+                .filter((s) => !!s && String(s).length > 0)
+                .join(', ')}
               trailing={<Edit size={AppSize.iconSm} color={colors.textTertiary} />}
               onPress={() => navigation.navigate('AddressEdit', { index: i })}
             />

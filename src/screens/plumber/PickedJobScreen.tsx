@@ -142,7 +142,7 @@ export default function PickedJobScreen({ route, navigation }: RootScreenProps<'
             </View>
             <View style={{ height: AppSpace.x3 }} />
             {phone ? <InfoRow icon={AppIcons.phone} text={prettyPhone(phone)} onPress={() => callNumber(phone)} /> : null}
-            {postcode ? <InfoRow icon={AppIcons.location} text={postcode} /> : null}
+            {postcode ? <InfoRow icon={AppIcons.location} text={data?.address ? `${postcode} · ${data.address}` : postcode} /> : null}
             {at && live ? (
               <View style={{ marginTop: AppSpace.x3 }}>
                 <JobMap lat={at.lat} lng={at.lng} exact label={postcode || undefined} />

@@ -1,5 +1,9 @@
 import api, { appendFile, type PickedFile } from './api';
-import type { AdminMetrics, AppUpdate, CJob, PendingPlumber, PublicProfile, Review } from '../types/models';
+import type { AdminMetrics, AppUpdate, CJob, PendingPlumber, PostcodePlace, PublicProfile, Review } from '../types/models';
+
+export const geoService = {
+  lookup: (postcode: string) => api.get<PostcodePlace>('/geo/postcodes', { postcode }),
+};
 
 export const updatesService = {
   list: () => api.get<AppUpdate[]>('/notifications'),

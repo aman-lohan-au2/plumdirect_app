@@ -49,6 +49,7 @@ import { authService } from '../../services/authService';
 import { jobService } from '../../services/jobService';
 import { AppIcon, AppIcons, AppMotion, AppRadius, AppSize, AppSpace, colors, text } from '../../theme';
 import { callNumber } from '../../utils/format';
+import { PostcodePlaceHint } from '../../components/shared/PostcodePlaceHint';
 import { ProgressModal } from './components/ProgressModal';
 
 const POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
@@ -435,6 +436,7 @@ export default function PostWizardScreen({ route, navigation }: RootScreenProps<
               placeholder="E.g. RG1 3AB"
               icon={AppIcons.location}
             />
+            <PostcodePlaceHint postcode={postcode} />
             {addresses.length > 1 ? (
               <View style={[styles.wrap, { columnGap: AppSpace.x2, marginTop: AppSpace.x2 }]}>
                 {addresses.map((a, k) => (

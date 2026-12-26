@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { CoverageMap } from '../../components/JobMap';
+import { PostcodePlaceHint } from '../../components/shared/PostcodePlaceHint';
+import { usePostcodePlace } from '../../hooks/usePostcodePlace';
 import { AppPage, AppTextField, ChoiceChips, FieldLabel, MapPlaceholder, PrimaryButton, showAppToast } from '../../components/ui';
 import { qk } from '../../hooks/queries';
 import type { RootScreenProps } from '../../navigation/types';
@@ -25,6 +27,7 @@ function Coverage({ me, onDone }: { me: PlumberSelf; onDone: () => void }) {
   const [postcode, setPostcode] = useState(me.basePostcode);
   const [miles, setMiles] = useState(nearest(radiusMiles(me)));
   const [busy, setBusy] = useState(false);
+  const lookedUp = usePostcodePlace(postcode);
 
   const submit = async () => {
     setBusy(true);
@@ -33,15 +36,15 @@ function Coverage({ me, onDone }: { me: PlumberSelf; onDone: () => void }) {
       client.setQueryData(qk.plumberMe, res.plumber);
       client.invalidateQueries({ queryKey: qk.feed });
       onDone();
-      showAppToast(`Saved. You now get jobs within ${miles} miles of ${res.town || 'your base'}.`);
+      showAppToast(`Saved. You now get jobs within ${miles} miles of ${res.address || res.town || 'your base'}.`);
     } catch (e) {
       showAppToast(friendlyError(e));
       setBusy(false);
     }
   };
 
-  const base = me.baseLocation;
-  const town = me.baseTown;
+  const base = lookedUp.place ?? me.baseLocation;
+  const town = lookedUp.place?.address || me.baseAddress || me.baseTown;
   return (
     <AppPage
       title="Coverage area"
@@ -55,6 +58,7 @@ function Coverage({ me, onDone }: { me: PlumberSelf; onDone: () => void }) {
         placeholder="e.g. RG1 3AB"
         icon={AppIcons.coverage}
       />
+      <PostcodePlaceHint postcode={postcode} />
       <View style={{ height: AppSpace.x5 }} />
       <FieldLabel>How far will you travel?</FieldLabel>
       <ChoiceChips options={OPTIONS} value={miles} label={(m) => `${m} miles`} onChange={setMiles} />

@@ -60,7 +60,7 @@ function Documents({ me }: { me: PlumberSelf }) {
       <Text style={[text.bodyMedium, styles.sub]}>
         {me.verification === 'rejected'
           ? me.rejectionReason ?? 'Please upload a clearer photo.'
-          : 'A passport or photocard driving licence. Only our checking team can see it.'}
+          : 'Passport, driving licence, UK residence card, or any other photo ID. Only our checking team can see it.'}
       </Text>
       <View style={{ height: AppSpace.x4 }} />
       <ButtonPair

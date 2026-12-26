@@ -24,7 +24,10 @@ export const plumberService = {
   update: (fields: PlumberProfileFields) => api.patch<PlumberSelf>('/plumber/me', fields),
 
   updateCoverage: (postcode: string, radiusMiles: number) =>
-    api.put<{ town: string; postcode: string; plumber: PlumberSelf }>('/plumber/me/coverage', { postcode, radiusMiles }),
+    api.put<{ town: string; postcode: string; address: string; plumber: PlumberSelf }>('/plumber/me/coverage', {
+      postcode,
+      radiusMiles,
+    }),
 
   async toggleSaved(jobId: string): Promise<boolean> {
     const res = await api.post<{ saved: boolean }>(`/plumber/me/saved-jobs/${jobId}/toggle`);

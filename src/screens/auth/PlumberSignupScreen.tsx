@@ -8,6 +8,7 @@ import {
   AppTextField,
   ButtonPair,
   Callout,
+  CheckTile,
   ChoiceChips,
   FeatureRow,
   FieldLabel,
@@ -17,7 +18,9 @@ import {
   SectionHeader,
   showAppToast,
   TertiaryButton,
+  TileGroup,
 } from '../../components/ui';
+import { PostcodePlaceHint } from '../../components/shared/PostcodePlaceHint';
 import { useAuth } from '../../contexts/AuthContext';
 import { verifyPhone } from '../../navigation/phoneVerify';
 import type { RootNavigation, RootScreenProps } from '../../navigation/types';
@@ -33,7 +36,7 @@ const RADII = [5, 10, 15, 20, 25, 30, 40, 50] as const;
  * Registering as a plumber:
  *   1. mobile number, verified by text
  *   2. name, business and email, verified by an emailed code
- *   3. where you work, and a Gas Safe number if you have one
+ *   3. where you work, and a Gas Safe number if he takes gas jobs
  *   4. a photo of your ID
  *
  * Card details for the subscription are added later (see the note on the
@@ -55,6 +58,7 @@ export default function PlumberSignupScreen({ navigation }: RootScreenProps<'Plu
   const [emailCode, setEmailCode] = useState('');
   const [emailDevCode, setEmailDevCode] = useState<string | null>(null);
   const [postcode, setPostcode] = useState('');
+  const [doesGas, setDoesGas] = useState(false);
   const [gasSafe, setGasSafe] = useState('');
   const [radius, setRadius] = useState(15);
   const [codeSent, setCodeSent] = useState(false);
@@ -157,7 +161,7 @@ export default function PlumberSignupScreen({ navigation }: RootScreenProps<'Plu
         businessName: business.trim() === '' ? null : business.trim(),
         postcode: postcode.trim(),
         radiusMiles: radius,
-        gasSafeNumber: gasSafe.trim() === '' ? null : gasSafe.trim(),
+        gasSafeNumber: doesGas && gasSafe.trim() !== '' ? gasSafe.trim() : null,
         photoIdPath: idPath,
       });
       // Push registers itself once the account type is set.
@@ -179,14 +183,16 @@ export default function PlumberSignupScreen({ navigation }: RootScreenProps<'Plu
         break;
       case 2: {
         if (postcode.trim().length < 5) return fail('Enter the postcode you work from.');
-        const gs = gasSafe.replace(/\D/g, '');
-        if (gs.length > 0 && gs.length !== 6 && gs.length !== 7) {
-          return fail('A Gas Safe registration number has 6 or 7 digits.');
+        if (doesGas) {
+          const gs = gasSafe.replace(/\D/g, '');
+          if (gs.length !== 6 && gs.length !== 7) {
+            return fail('Enter your 6 or 7 digit Gas Safe registration number.');
+          }
         }
         break;
       }
       case 3:
-        if (!photoId) return fail('Add a photo of your passport or driving licence.');
+        if (!photoId) return fail('Add a photo of your passport, driving licence, UK residence card or other proof.');
         break;
     }
     if (step < TITLES.length - 1) {
@@ -321,28 +327,52 @@ export default function PlumberSignupScreen({ navigation }: RootScreenProps<'Plu
               placeholder="E.g. RG1 3AB"
               icon={AppIcons.coverage}
             />
+            <PostcodePlaceHint postcode={postcode} />
             <View style={{ height: AppSpace.x5 }} />
             <FieldLabel>How far will you travel?</FieldLabel>
             <ChoiceChips options={RADII} value={radius as (typeof RADII)[number]} label={(m) => `${m} miles`} onChange={setRadius} />
             <View style={{ height: AppSpace.x5 }} />
-            <AppTextField
-              label="Gas Safe registration number (optional)"
-              value={gasSafe}
-              onChangeText={setGasSafe}
-              keyboardType="number-pad"
-              placeholder="6 or 7 digits"
-            />
-            <View style={{ height: AppSpace.x2 }} />
-            <Text style={[text.bodyMedium, styles.secondary]}>
-              Boiler, heating and gas jobs only go to plumbers whose Gas Safe number we have checked.
-            </Text>
+            <TileGroup dividerIndent={AppSpace.x4}>
+              <CheckTile
+                label="I take Gas Safe jobs"
+                value={doesGas}
+                onChange={(on) => {
+                  setDoesGas(on);
+                  if (!on) setGasSafe('');
+                }}
+              />
+            </TileGroup>
+            {doesGas ? (
+              <>
+                <AppTextField
+                  label="Gas Safe registration number"
+                  value={gasSafe}
+                  onChangeText={(v) => setGasSafe(v.replace(/\D/g, '').slice(0, 7))}
+                  keyboardType="number-pad"
+                  maxLength={7}
+                  placeholder="6 or 7 digits"
+                />
+                <View style={{ height: AppSpace.x2 }} />
+                <Text style={[text.bodyMedium, styles.secondary]}>
+                  Boiler, heating and gas jobs only go to plumbers whose Gas Safe number we have checked.
+                </Text>
+              </>
+            ) : (
+              <Text style={[text.bodyMedium, styles.secondary]}>
+                Tick this if you want boiler, heating and gas jobs. We will then ask for your Gas Safe number.
+              </Text>
+            )}
           </>
         ) : null}
         {step === 3 ? (
           <>
             <Text style={text.bodyLarge}>
-              Take a clear photo of your passport or driving licence. We use it only to confirm who you are; customers
-              never see it.
+              Upload a clear photo of any proof of who you are. We use it only to confirm your identity; customers never
+              see it.
+            </Text>
+            <View style={{ height: AppSpace.x3 }} />
+            <Text style={[text.bodyMedium, styles.secondary]}>
+              Passport, driving licence, UK residence card, or any other photo ID.
             </Text>
             <View style={{ height: AppSpace.x5 }} />
             {photoId ? (
@@ -384,7 +414,7 @@ function Intro() {
       <View style={{ height: AppSpace.x6 }} />
       <FeatureRow icon={AppIcons.mobile} title="A UK mobile number" />
       <FeatureRow icon={AppIcons.email} title="An email address" />
-      <FeatureRow icon={AppIcons.idCard} title="Your passport or driving licence" />
+      <FeatureRow icon={AppIcons.idCard} title="Photo ID: passport, driving licence, UK residence card or other proof" />
       <FeatureRow icon={AppIcons.location} title="The postcode you work from" />
       <FeatureRow icon={AppIcons.gasSafe} title="Your Gas Safe number, if you do gas work" />
       <View style={{ height: AppSpace.x2 }} />

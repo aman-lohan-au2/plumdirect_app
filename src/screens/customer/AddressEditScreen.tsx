@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 
+import { PostcodePlaceHint } from '../../components/shared/PostcodePlaceHint';
 import { AppPage, AppTextField, IconButton, LoadingPage, PrimaryButton, showAppToast } from '../../components/ui';
 import { qk, useCustomerMe, useInvalidate } from '../../hooks/queries';
 import type { RootScreenProps } from '../../navigation/types';
@@ -84,6 +85,7 @@ function AddressForm({ me, route, navigation }: RootScreenProps<'AddressEdit'> &
         autoCorrect={false}
         placeholder="E.g. RG1 3AB"
       />
+      <PostcodePlaceHint postcode={postcode} />
     </AppPage>
   );
 }

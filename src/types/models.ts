@@ -9,6 +9,18 @@ export type User = { id: string; phone: string; accountType: AccountType };
 
 export type LatLng = { lat: number; lng: number };
 
+/** What a UK postcode resolves to. There is no street address in the postcode itself. */
+export type PostcodePlace = {
+  postcode: string;
+  town: string;
+  address: string;
+  ward: string;
+  region: string;
+  country: string;
+  lat: number;
+  lng: number;
+};
+
 // ── Customer side ─────────────────────────────────────────────────────────
 
 export type ResponderStatus = 'interested' | 'shortlisted' | 'declined' | 'withdrawn';
@@ -48,6 +60,7 @@ export type CJob = {
   areaLabel: string;
   outcode: string;
   postcode: string;
+  address?: string;
   status: JobStatus;
   responders: CResponder[];
   invitedIds: string[];
@@ -64,7 +77,15 @@ export type CJob = {
   plumberPhones: Record<string, string>;
 };
 
-export type CAddress = { label: string; line: string; postcode: string };
+export type CAddress = {
+  label: string;
+  line: string;
+  postcode: string;
+  town?: string;
+  address?: string;
+  lat?: number | null;
+  lng?: number | null;
+};
 
 export type CustomerMe = {
   name: string;
@@ -141,6 +162,8 @@ export type JobContact = {
   customerName: string;
   customerPhone: string;
   postcode: string;
+  address?: string;
+  town?: string;
   exactLocation: LatLng | null;
 };
 
@@ -167,6 +190,7 @@ export type PlumberSelf = {
   rejectionReason: string | null;
   baseTown: string;
   basePostcode: string;
+  baseAddress?: string;
   baseLocation: LatLng | null;
   serviceRadiusKm: number;
   subscription: Subscription;
