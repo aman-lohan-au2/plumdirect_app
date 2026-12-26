@@ -72,7 +72,7 @@ export function JobCard({ job }: { job: PFeedJob }) {
         {stage === 'open' ? <View style={styles.dot} /> : <View style={styles.dotGap} />}
         <LetterAvatar letter={name} size={40} />
         <View style={styles.who}>
-          <Text numberOfLines={1} style={text.titleSmall}>
+          <Text numberOfLines={1} style={text.labelLarge}>
             {name}
           </Text>
           <Text numberOfLines={1} style={[text.bodySmall, styles.place]}>
@@ -84,7 +84,7 @@ export function JobCard({ job }: { job: PFeedJob }) {
 
       <View style={styles.pills}>{pills}</View>
 
-      <Text numberOfLines={2} style={[text.titleMedium, styles.title]}>
+      <Text numberOfLines={2} style={[text.labelLarge, styles.title]}>
         {job.title}
       </Text>
       {summary ? (
@@ -118,11 +118,12 @@ export function JobCard({ job }: { job: PFeedJob }) {
   );
 }
 
-/** "Leaks & burst pipes / House / Within 2 days", plus the first answers. */
+/** "House / Emergency, today / Ceiling", matching the lead-card summary line. */
 function jobSummary(job: PFeedJob): string {
+  const title = job.title.trim().toLowerCase();
   const answers = Object.values(job.answers ?? {})
     .map((v) => String(v).trim())
-    .filter(Boolean)
+    .filter((v) => v.length > 0 && v.toLowerCase() !== title)
     .slice(0, 2);
   return [job.categoryName, job.property, urgencyLabel(job.urgency), ...answers].filter(Boolean).join(' / ');
 }
